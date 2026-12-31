@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>感覚マスター | SENSE MASTER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --accent-cyan: #22d3ee;
+      --accent-gold: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.08), transparent 40%);
+    }
+
+    button {
+      white-space: nowrap;
+    }
+
+    input[type="range"].sense-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+      border: 1px solid #334155;
+    }
+    input[type="range"].sense-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+    input[type="range"].sense-slider::-moz-range-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    input[type="range"].hue-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      border-radius: 9999px;
+      outline: none;
+      border: 1px solid #475569;
+      background: linear-gradient(90deg,
+        #ff0000 0%,
+        #ffff00 17%,
+        #00ff00 33%,
+        #00ffff 50%,
+        #0000ff 67%,
+        #ff00ff 83%,
+        #ff0000 100%
+      );
+    }
+    input[type="range"].hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+    }
+    input[type="range"].hue-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+    }
+
+    .tier-god {
+      background: linear-gradient(90deg, #fde047, #f472b6, #22d3ee, #fde047);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 2s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.45));
+    }
+    .tier-great {
+      color: #22d3ee;
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+    }
+    .tier-good {
+      color: #a3e635;
+    }
+    .tier-miss {
+      color: #fb7185;
+    }
+
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 0.45s ease-out forwards;
+    }
+
+    .ad-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed #334155;
+      color: #64748b;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+  <!-- 右上ミュート切替ボタン（常時表示） -->
+  <button id="mute-btn" aria-label="サウンド切替"
+    class="fixed top-3 right-3 sm:top-5 sm:right-5 z-50 flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold text-slate-200 backdrop-blur hover:bg-slate-700 active:scale-95 transition">
+    <span id="mute-icon">🔊</span>
+    <span id="mute-label">SE ON</span>
+  </button>
+
+  <!-- メインコンテナ -->
+  <main class="w-full max-w-lg mx-auto flex flex-col gap-4">
+
+    <!-- ========== スタート画面 ========== -->
+    <section id="screen-start" class="animate-pop bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold tracking-widest mb-3">
+          ALL 10 MODES · 5 RANDOM
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+          感覚マスター
+        </h1>
+        <p class="text-xs tracking-[0.25em] text-slate-400 font-semibold">SENSE MASTER</p>
+      </div>
+
+      <p class="text-sm text-slate-300 text-center leading-relaxed mb-5">
+        全<span class="text-cyan-300 font-bold">10種目</span>から毎回ランダムに<span class="text-cyan-300 font-bold">5問</span>を出題！<br />
+        誤差が小さいほど高得点。目指せ <span class="text-yellow-300 font-bold">5,000点満点</span>。
+      </p>
+
+      <!-- 10種目アイコン一覧 -->
+      <div class="grid grid-cols-5 gap-2 mb-6 text-center">
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">⏱️</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">時計</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">📊</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">割合</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">📐</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">角度</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">🎵</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">テンポ</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">⭕</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">面積</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">📏</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">長さ</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">🎨</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">色相</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">✂️</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">等分</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">⚡</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">反射</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2">
+          <div class="text-lg">🔵</div>
+          <div class="text-[10px] text-slate-300 font-bold mt-0.5">個数</div>
+        </div>
+      </div>
+
+      <button id="btn-start"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-[0.98] transition">
+        測定スタート
+      </button>
+
+      <!-- スタート画面ランキングプレビュー -->
+      <div class="mt-5 bg-slate-950/60 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold tracking-wider text-yellow-300">ONLINE RANKING TOP 5</span>
+          <span id="start-ranking-status" class="text-[11px] text-slate-400">読込中…</span>
+        </div>
+        <div id="start-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
+      </div>
+
+      <!-- 忍者AdMAX枠（スタート画面のみ） -->
+      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[56px] flex items-center justify-center">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
+      </div>
+    </section>
+
+    <!-- ========== プレイ画面（広告は一切非表示） ========== -->
+    <section id="screen-play" class="hidden flex-col gap-4">
+      <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400">ROUND</span>
+          <span id="hud-round" class="text-lg font-black text-cyan-300">1/5</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400">SCORE</span>
+          <span id="hud-score" class="text-lg font-black text-white tabular-nums">0</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col items-center min-h-[400px] justify-between">
+        <div class="w-full text-center">
+          <span id="game-category" class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 mb-2">
+            カテゴリー
+          </span>
+          <h2 id="game-title" class="text-xl sm:text-2xl font-black text-white">
+            お題タイトル
+          </h2>
+          <p id="game-desc" class="text-xs text-slate-400 mt-1">
+            説明テキスト
+          </p>
+        </div>
+
+        <div id="game-stage" class="w-full flex-1 flex flex-col items-center justify-center my-4"></div>
+
+        <div id="feedback-box" class="hidden w-full bg-slate-800/80 border border-slate-700 rounded-2xl p-4 text-center animate-pop">
+          <div id="fb-tier" class="text-xl font-black tracking-wide mb-1">神判定！</div>
+          <div class="flex items-center justify-center gap-4 text-sm font-bold mb-3">
+            <span class="text-slate-300">誤差: <span id="fb-error" class="text-white font-black">0.00</span></span>
+            <span class="text-slate-300">獲得: <span id="fb-points" class="text-yellow-300 font-black">+1000</span> pt</span>
+          </div>
+          <button id="btn-next"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-sm tracking-wide hover:brightness-110 active:scale-[0.98] transition">
+            次の問題へ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== リザルト画面 ========== -->
+    <section id="screen-result" class="hidden animate-pop bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <div class="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 mb-5 bg-slate-950/60 border border-slate-800 rounded-2xl p-4">
+        <div class="text-center sm:text-left">
+          <p class="text-xs font-bold tracking-[0.2em] text-slate-400 mb-1">TOTAL RESULT</p>
+          <div class="flex items-baseline justify-center sm:justify-start gap-3">
+            <div id="result-rank" class="text-6xl font-black leading-none tier-god">S</div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white tabular-nums">
+                <span id="result-total">4850</span>
+              </div>
+              <div class="text-xs text-slate-400 font-bold">/ 5,000 pt</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5角形ステータスチャート -->
+        <div class="flex flex-col items-center justify-center">
+          <svg id="radar-svg" viewBox="0 0 240 205" class="w-full max-w-[240px] h-auto overflow-visible" aria-label="5種目ステータスレーダーチャート">
+            <g id="radar-grid"></g>
+            <polygon id="radar-area" points="" fill="rgba(34, 211, 238, 0.28)" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" />
+            <g id="radar-dots"></g>
+            <g id="radar-labels"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div id="result-list" class="flex flex-col gap-2 mb-5"></div>
+
+      <!-- オンラインランキング送信・一覧 -->
+      <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 mb-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold tracking-wider text-yellow-300">ONLINE RANKING</span>
+          <span id="result-ranking-status" class="text-[11px] text-slate-400">送信待機中</span>
+        </div>
+        <div class="flex gap-2 mb-3">
+          <input id="ranking-name-input" type="text" maxlength="12" placeholder="プレイヤー名（例：感覚太郎）"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button id="btn-submit-score" type="button"
+            class="px-4 py-2 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs hover:brightness-110 active:scale-95 transition">
+            登録
+          </button>
+        </div>
+        <div id="result-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-retry" type="button"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-base tracking-wide shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-[0.98] transition">
+          もう一度遊ぶ
+        </button>
+        <button id="btn-back-title" type="button"
+          class="w-full py-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-100 font-black text-base tracking-wide hover:bg-slate-700 active:scale-[0.98] transition">
+          タイトルに戻る
+        </button>
+      </div>
+
+      <!-- 忍者AdMAX枠（リザルト画面のみ） -->
+      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[64px] flex items-center justify-center">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const ONLINE_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGy1MsNCUGqmreWg6QeKxW8amvMpjAtfR_rQApDe5_z5rq0ajgIR1Q3S1RG_2TiAzMzQ/exec';
+    const LOCAL_RANKING_KEY = 'sense_master_ranking_v1';
+    const PLAYER_NAME_KEY = 'sense_master_player_name_v1';
+
+    const Ranking = (() => {
+      let records = [];
+      let online = false;
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(LOCAL_RANKING_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocal(list) {
+        try {
+          localStorage.setItem(LOCAL_RANKING_KEY, JSON.stringify(list.slice(0, 30)));
+        } catch (e) {}
+      }
+
+      function normalize(rows) {
+        return (Array.isArray(rows) ? rows : [])
+          .map((r) => ({
+            id: String(r.id || r.submissionId || ''),
+            name: String(r.name || r.holder || '名無し').slice(0, 12),
+            score: Math.max(0, Math.min(5000, Number(r.score) || 0)),
+            rank: String(r.rank || 'C').slice(0, 2),
+            timestamp: String(r.timestamp || '')
+          }))
+          .sort((a, b) => b.score - a.score);
+      }
+
+      function renderLists(statusText) {
+        const top5 = records.slice(0, 5);
+        const html = top5.length
+          ? top5.map((row, idx) => {
+              const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+              return `
+                <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-black text-yellow-300 w-6">${medal}</span>
+                    <span class="font-bold text-slate-100 truncate">${escapeHtml(row.name)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 tabular-nums shrink-0">
+                    <span class="text-[11px] font-black text-cyan-300">${escapeHtml(row.rank)}</span>
+                    <span class="font-black text-white">${row.score.toLocaleString()} pt</span>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-slate-500 py-2 text-center">まだ記録がありません</div>';
+
+        const $startList = document.getElementById('start-ranking-list');
+        const $resultList = document.getElementById('result-ranking-list');
+        if ($startList) $startList.innerHTML = html;
+        if ($resultList) $resultList.innerHTML = html;
+
+        const label = statusText || (online ? 'オンライン同期済' : 'ローカル保存モード');
+        const $startStatus = document.getElementById('start-ranking-status');
+        const $resultStatus = document.getElementById('result-ranking-status');
+        if ($startStatus) $startStatus.textContent = label;
+        if ($resultStatus) $resultStatus.textContent = label;
+      }
+
+      async function fetchBoard() {
+        if (!ONLINE_RANKING_ENDPOINT) {
+          online = false;
+          records = normalize(loadLocal());
+          renderLists('ローカル保存モード');
+          return records;
+        }
+        try {
+          const res = await fetch(ONLINE_RANKING_ENDPOINT, { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data && data.records) ? data.records : []);
+          online = true;
+          records = normalize(list);
+          saveLocal(records);
+          renderLists('オンライン同期済');
+        } catch (e) {
+          online = false;
+          records = normalize(loadLocal());
+          renderLists('オフライン（ローカル表示）');
+        }
+        return records;
+      }
+
+      async function submitScore(entry) {
+        const cleanName = (entry.name || '').trim().slice(0, 12) || '名無し';
+        try { localStorage.setItem(PLAYER_NAME_KEY, cleanName); } catch (e) {}
+
+        const payload = {
+          submissionId: entry.submissionId,
+          name: cleanName,
+          score: entry.score,
+          rank: entry.rank,
+          details: entry.details,
+          timestamp: new Date().toISOString()
+        };
+
+        const localMerged = normalize([...loadLocal(), payload]);
+        saveLocal(localMerged);
+        records = localMerged;
+        renderLists('送信中…');
+
+        if (!ONLINE_RANKING_ENDPOINT) {
+          online = false;
+          renderLists('ローカル保存済');
+          return records;
+        }
+
+        try {
+          await fetch(ONLINE_RANKING_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return await fetchBoard();
+        } catch (e) {
+          online = false;
+          renderLists('ローカル保存済（通信失敗）');
+          return records;
+        }
+      }
+
+      function getSavedName() {
+        try {
+          return localStorage.getItem(PLAYER_NAME_KEY) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      return { fetchBoard, submitScore, getSavedName, renderLists };
+    })();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.18, startOffset = 0) {
+        if (muted) return;
+        try {
+          ensureContext();
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      return {
+        isMuted: () => muted,
+        toggleMute: () => {
+          muted = !muted;
+          return muted;
+        },
+        beep: () => playTone(880, 'sine', 0.09, 0.18),
+        click: () => playTone(520, 'triangle', 0.07, 0.14),
+        judgeGod: () => {
+          playTone(1046.5, 'triangle', 0.35, 0.18, 0);
+          playTone(1318.5, 'triangle', 0.35, 0.15, 0.05);
+          playTone(1568.0, 'sine', 0.5, 0.18, 0.10);
+          playTone(2093.0, 'sine', 0.6, 0.14, 0.15);
+        },
+        judgeGreat: () => {
+          playTone(659.25, 'triangle', 0.22, 0.16, 0);
+          playTone(987.77, 'triangle', 0.3, 0.15, 0.08);
+        },
+        judgeGood: () => {
+          playTone(587.33, 'sine', 0.18, 0.14, 0);
+        },
+        judgeMiss: () => {
+          playTone(190, 'sawtooth', 0.12, 0.12, 0);
+          playTone(155, 'sawtooth', 0.18, 0.12, 0.14);
+        }
+      };
+    })();
+
+    const ALL_GAME_KEYS = [
+      'clock', 'percent', 'angle', 'tempo', 'area',
+      'length', 'hue', 'split', 'reflex', 'dots'
+    ];
+
+    const SHORT_LABELS = {
+      clock: '時計',
+      percent: '割合',
+      angle: '角度',
+      tempo: 'テンポ',
+      area: '面積',
+      length: '長さ',
+      hue: '色相',
+      split: '等分',
+      reflex: '反射',
+      dots: '個数'
+    };
+
+    function getTier(score) {
+      if (score >= 950) return { label: '神判定！', cls: 'tier-god', sound: 'judgeGod' };
+      if (score >= 800) return { label: 'EXCELLENT!', cls: 'tier-great', sound: 'judgeGreat' };
+      if (score >= 550) return { label: 'GOOD', cls: 'tier-good', sound: 'judgeGood' };
+      return { label: 'もう少し！', cls: 'tier-miss', sound: 'judgeMiss' };
+    }
+
+    function getRank(total) {
+      if (total >= 4500) return { label: 'S+', cls: 'tier-god' };
+      if (total >= 4000) return { label: 'S', cls: 'tier-god' };
+      if (total >= 3400) return { label: 'A', cls: 'tier-great' };
+      if (total >= 2600) return { label: 'B', cls: 'tier-good' };
+      return { label: 'C', cls: 'tier-miss' };
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createSubmissionId() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+      } catch (e) {}
+      return `sm-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function renderRadarChart(results) {
+      const cx = 120;
+      const cy = 106;
+      const maxR = 66;
+      const count = 5;
+      const gridGroup = document.getElementById('radar-grid');
+      const areaPoly = document.getElementById('radar-area');
+      const dotsGroup = document.getElementById('radar-dots');
+      const labelsGroup = document.getElementById('radar-labels');
+
+      const pointAt = (idx, ratio) => {
+        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / count;
+        return {
+          x: cx + Math.cos(angle) * maxR * ratio,
+          y: cy + Math.sin(angle) * maxR * ratio
+        };
+      };
+
+      const rings = [0.25, 0.5, 0.75, 1.0].map((r) => {
+        const pts = Array.from({ length: count }, (_, i) => {
+          const p = pointAt(i, r);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1" />`;
+      });
+
+      const spokes = Array.from({ length: count }, (_, i) => {
+        const p = pointAt(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1" />`;
+      });
+
+      gridGroup.innerHTML = rings.join('') + spokes.join('');
+
+      const items = Array.from({ length: count }, (_, i) => results[i] || { key: '', name: `Q${i + 1}`, score: 0 });
+      const valuePts = items.map((item, i) => {
+        const ratio = Math.max(0.05, Math.min(1, item.score / 1000));
+        return pointAt(i, ratio);
+      });
+
+      areaPoly.setAttribute('points', valuePts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+
+      dotsGroup.innerHTML = valuePts.map((p) =>
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#fde047" stroke="#0f172a" stroke-width="1.5" />`
+      ).join('');
+
+      labelsGroup.innerHTML = items.map((item, i) => {
+        const labelPos = pointAt(i, 1.28);
+        const labelText = SHORT_LABELS[item.key] || item.name.slice(0, 4);
+        return `<text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#cbd5e1" font-size="11" font-weight="700">${labelText}</text>`;
+      }).join('');
+    }
+
+    const state = {
+      order: [],
+      roundIdx: 0,
+      totalScore: 0,
+      results: [],
+      cleanup: null,
+      submissionId: '',
+      submitted: false,
+      lastRank: 'C'
+    };
+
+    const $start = document.getElementById('screen-start');
+    const $play = document.getElementById('screen-play');
+    const $result = document.getElementById('screen-result');
+    const $hudRound = document.getElementById('hud-round');
+    const $hudScore = document.getElementById('hud-score');
+    const $category = document.getElementById('game-category');
+    const $title = document.getElementById('game-title');
+    const $desc = document.getElementById('game-desc');
+    const $stage = document.getElementById('game-stage');
+    const $feedback = document.getElementById('feedback-box');
+    const $fbTier = document.getElementById('fb-tier');
+    const $fbError = document.getElementById('fb-error');
+    const $fbPoints = document.getElementById('fb-points');
+    const $btnNext = document.getElementById('btn-next');
+    const $nameInput = document.getElementById('ranking-name-input');
+    const $btnSubmitScore = document.getElementById('btn-submit-score');
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      const muted = Sound.toggleMute();
+      document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = muted ? 'SE OFF' : 'SE ON';
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      Sound.click();
+      startGame();
+    });
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      Sound.click();
+      startGame();
+    });
+    document.getElementById('btn-back-title').addEventListener('click', () => {
+      Sound.click();
+      if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+      $play.classList.add('hidden');
+      $play.classList.remove('flex');
+      $result.classList.add('hidden');
+      $start.classList.remove('hidden');
+      Ranking.fetchBoard();
+    });
+
+    $btnSubmitScore.addEventListener('click', async () => {
+      if (state.submitted) return;
+      Sound.click();
+      $btnSubmitScore.disabled = true;
+      $btnSubmitScore.classList.add('opacity-50');
+      state.submitted = true;
+      await Ranking.submitScore({
+        submissionId: state.submissionId,
+        name: $nameInput ? $nameInput.value : '',
+        score: state.totalScore,
+        rank: state.lastRank,
+        details: state.results
+      });
+      $btnSubmitScore.textContent = '登録済';
+    });
+
+    $btnNext.addEventListener('click', () => {
+      Sound.click();
+      if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+      state.roundIdx++;
+      if (state.roundIdx < state.order.length) {
+        loadRound();
+      } else {
+        showResult();
+      }
+    });
+
+    function startGame() {
+      if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+      state.order = shuffle(ALL_GAME_KEYS).slice(0, 5);
+      state.roundIdx = 0;
+      state.totalScore = 0;
+      state.results = [];
+      state.submissionId = createSubmissionId();
+      state.submitted = false;
+      $start.classList.add('hidden');
+      $result.classList.add('hidden');
+      $play.classList.remove('hidden');
+      $play.classList.add('flex');
+      loadRound();
+    }
+
+    function loadRound() {
+      $hudRound.textContent = `${state.roundIdx + 1}/5`;
+      $hudScore.textContent = state.totalScore.toLocaleString();
+      $feedback.classList.add('hidden');
+      $btnNext.textContent = state.roundIdx === 4 ? '結果を見る' : '次の問題へ';
+      $stage.innerHTML = '';
+
+      const key = state.order[state.roundIdx];
+      games[key]();
+    }
+
+    function finishRound(key, categoryName, errorText, score) {
+      const clamped = Math.max(0, Math.min(1000, Math.round(score)));
+      state.totalScore += clamped;
+      state.results.push({ key, name: categoryName, error: errorText, score: clamped });
+      $hudScore.textContent = state.totalScore.toLocaleString();
+
+      const tier = getTier(clamped);
+      Sound[tier.sound]();
+
+      $fbTier.textContent = tier.label;
+      $fbTier.className = `text-xl font-black tracking-wide mb-1 ${tier.cls}`;
+      $fbError.textContent = errorText;
+      $fbPoints.textContent = `+${clamped}`;
+      $feedback.classList.remove('hidden');
+    }
+
+    function showResult() {
+      $play.classList.add('hidden');
+      $play.classList.remove('flex');
+      $result.classList.remove('hidden');
+
+      const rankObj = getRank(state.totalScore);
+      state.lastRank = rankObj.label;
+      const $rank = document.getElementById('result-rank');
+      $rank.textContent = rankObj.label;
+      $rank.className = `text-6xl font-black leading-none ${rankObj.cls}`;
+      document.getElementById('result-total').textContent = state.totalScore.toLocaleString();
+
+      renderRadarChart(state.results);
+
+      const $list = document.getElementById('result-list');
+      $list.innerHTML = state.results.map((r, i) => `
+        <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">#${i + 1}</span>
+            <span class="font-bold text-slate-200">${r.name}</span>
+          </div>
+          <div class="flex items-center gap-3 tabular-nums">
+            <span class="text-xs text-slate-400">誤差 ${r.error}</span>
+            <span class="font-black text-yellow-300 w-14 text-right">${r.score}</span>
+          </div>
+        </div>
+      `).join('');
+
+      if ($nameInput && !$nameInput.value) {
+        $nameInput.value = Ranking.getSavedName();
+      }
+      $btnSubmitScore.disabled = false;
+      $btnSubmitScore.classList.remove('opacity-50');
+      $btnSubmitScore.textContent = '登録';
+      Ranking.fetchBoard();
+    }
+
+    const games = {
+      clock() {
+        const target = Math.round(randRange(3.0, 7.0) * 100) / 100;
+        $category.textContent = '⏱️ 体内時計';
+        $title.innerHTML = `ぴったり <span class="text-cyan-300">${target.toFixed(2)} 秒</span> で止めろ`;
+        $desc.textContent = 'スタートから1.5秒で数字が消えます。感覚だけでストップ！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-5">
+            <div class="w-48 h-28 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center shadow-inner relative overflow-hidden">
+              <div id="clock-display" class="text-4xl font-black tracking-wider text-white tabular-nums">0.00</div>
+              <div id="clock-mask" class="hidden absolute inset-0 bg-slate-950/95 flex items-center justify-center text-cyan-400/80 text-sm font-bold tracking-widest">
+                計測中… ???
+              </div>
+            </div>
+            <button id="clock-btn"
+              class="w-48 py-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-lg shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              スタート
+            </button>
+          </div>
+        `;
+
+        const $disp = document.getElementById('clock-display');
+        const $mask = document.getElementById('clock-mask');
+        const $btn = document.getElementById('clock-btn');
+        let startTime = 0;
+        let rafId = null;
+        let phase = 'idle';
+
+        function tick() {
+          const elapsed = (performance.now() - startTime) / 1000;
+          if (elapsed < 1.5) {
+            $disp.textContent = elapsed.toFixed(2);
+          } else {
+            $mask.classList.remove('hidden');
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        $btn.addEventListener('click', () => {
+          if (phase === 'idle') {
+            Sound.click();
+            phase = 'running';
+            startTime = performance.now();
+            $btn.textContent = 'ストップ！';
+            $btn.className = 'w-48 py-4 rounded-2xl bg-rose-500 text-white font-black text-lg shadow-lg shadow-rose-500/30 active:scale-95 transition';
+            tick();
+          } else if (phase === 'running') {
+            phase = 'done';
+            cancelAnimationFrame(rafId);
+            const elapsed = (performance.now() - startTime) / 1000;
+            $mask.classList.add('hidden');
+            $disp.textContent = elapsed.toFixed(2);
+            $disp.classList.add('text-yellow-300');
+            $btn.disabled = true;
+            $btn.classList.add('opacity-40');
+
+            const diff = elapsed - target;
+            const score = Math.max(0, 1000 - Math.abs(diff) * 1000);
+            const sign = diff >= 0 ? '+' : '';
+            finishRound('clock', '体内時計', `${sign}${diff.toFixed(2)}秒`, score);
+          }
+        });
+
+        state.cleanup = () => cancelAnimationFrame(rafId);
+      },
+
+      percent() {
+        const target = Math.floor(randRange(20, 86));
+        $category.textContent = '📊 割合（ゲージ）';
+        $title.innerHTML = `ゲージを <span class="text-cyan-300">${target}%</span> に合わせろ`;
+        $desc.textContent = '目盛りのないバーを動かして決定！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-6 px-2">
+            <div class="w-full h-14 bg-slate-950 border-2 border-slate-700 rounded-xl relative overflow-hidden">
+              <div id="pct-bar" class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-none" style="width: 50%"></div>
+              <div id="pct-target-line" class="hidden absolute top-0 bottom-0 w-1 bg-yellow-300 shadow-[0_0_12px_#fde047] z-10" style="left: ${target}%">
+                <span class="absolute -top-0.5 -translate-x-1/2 left-1/2 bg-yellow-300 text-slate-950 text-[10px] font-black px-1.5 rounded-b">正解 ${target}%</span>
+              </div>
+              <div id="pct-result-label" class="hidden absolute inset-0 flex items-center justify-center font-black text-white text-lg drop-shadow z-20"></div>
+            </div>
+
+            <input id="pct-slider" type="range" min="0" max="100" step="0.5" value="50" class="sense-slider" />
+
+            <button id="pct-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              これで決定！
+            </button>
+          </div>
+        `;
+
+        const $bar = document.getElementById('pct-bar');
+        const $slider = document.getElementById('pct-slider');
+        const $btn = document.getElementById('pct-btn');
+        const $line = document.getElementById('pct-target-line');
+        const $label = document.getElementById('pct-result-label');
+
+        $slider.addEventListener('input', () => {
+          $bar.style.width = `${$slider.value}%`;
+        });
+
+        $btn.addEventListener('click', () => {
+          const val = parseFloat($slider.value);
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+          $line.classList.remove('hidden');
+          $label.textContent = `あなた: ${val.toFixed(1)}%`;
+          $label.classList.remove('hidden');
+
+          const diff = val - target;
+          const score = Math.max(0, 1000 - Math.abs(diff) * 40);
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('percent', '割合ゲージ', `${sign}${diff.toFixed(1)}%`, score);
+        });
+      },
+
+      angle() {
+        const target = Math.floor(randRange(30, 331));
+        $category.textContent = '📐 角度（°）';
+        $title.innerHTML = `針を <span class="text-cyan-300">${target}°</span> に合わせろ`;
+        $desc.textContent = '右（3時）が0°・反時計回り。ドラッグまたはスライダーで調整！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-4">
+            <svg id="angle-svg" viewBox="0 0 220 220" class="w-52 h-52 cursor-pointer touch-none">
+              <circle cx="110" cy="110" r="95" fill="#020617" stroke="#334155" stroke-width="3" />
+              <line x1="110" y1="110" x2="205" y2="110" stroke="#475569" stroke-width="2" stroke-dasharray="4 4" />
+              <line id="angle-target-line" x1="110" y1="110" x2="110" y2="110" stroke="#facc15" stroke-width="4" stroke-linecap="round" class="hidden" />
+              <line id="angle-user-line" x1="110" y1="110" x2="110" y2="15" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+              <circle cx="110" cy="110" r="6" fill="#f8fafc" />
+            </svg>
+
+            <div class="w-full px-3">
+              <input id="angle-slider" type="range" min="0" max="360" step="1" value="90" class="sense-slider" />
+            </div>
+
+            <button id="angle-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              これで決定！
+            </button>
+          </div>
+        `;
+
+        const $svg = document.getElementById('angle-svg');
+        const $userLine = document.getElementById('angle-user-line');
+        const $targetLine = document.getElementById('angle-target-line');
+        const $slider = document.getElementById('angle-slider');
+        const $btn = document.getElementById('angle-btn');
+
+        let currentDeg = 90;
+        let locked = false;
+        let dragging = false;
+
+        function updateNeedle(deg) {
+          currentDeg = (deg + 360) % 360;
+          const rad = -currentDeg * Math.PI / 180;
+          const x2 = 110 + Math.cos(rad) * 90;
+          const y2 = 110 + Math.sin(rad) * 90;
+          $userLine.setAttribute('x2', x2);
+          $userLine.setAttribute('y2', y2);
+          $slider.value = Math.round(currentDeg);
+        }
+
+        function handlePointer(e) {
+          if (locked) return;
+          const rect = $svg.getBoundingClientRect();
+          const dx = e.clientX - (rect.left + rect.width / 2);
+          const dy = e.clientY - (rect.top + rect.height / 2);
+          let deg = Math.atan2(-dy, dx) * 180 / Math.PI;
+          if (deg < 0) deg += 360;
+          updateNeedle(deg);
+        }
+
+        const onPointerDown = (e) => {
+          if (locked) return;
+          dragging = true;
+          try { $svg.setPointerCapture(e.pointerId); } catch (_) {}
+          handlePointer(e);
+        };
+        const onPointerMove = (e) => { if (dragging) handlePointer(e); };
+        const onPointerUp = () => { dragging = false; };
+
+        $svg.addEventListener('pointerdown', onPointerDown);
+        $svg.addEventListener('pointermove', onPointerMove);
+        $svg.addEventListener('pointerup', onPointerUp);
+        $svg.addEventListener('pointercancel', onPointerUp);
+        $slider.addEventListener('input', () => updateNeedle(parseFloat($slider.value)));
+
+        updateNeedle(90);
+
+        $btn.addEventListener('click', () => {
+          locked = true;
+          dragging = false;
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+
+          const radT = -target * Math.PI / 180;
+          $targetLine.setAttribute('x2', 110 + Math.cos(radT) * 90);
+          $targetLine.setAttribute('y2', 110 + Math.sin(radT) * 90);
+          $targetLine.classList.remove('hidden');
+
+          let diff = currentDeg - target;
+          if (diff > 180) diff -= 360;
+          if (diff < -180) diff += 360;
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 45));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('angle', '角度', `${sign}${diff.toFixed(1)}°`, score);
+        });
+
+        state.cleanup = () => {
+          dragging = false;
+          $svg.removeEventListener('pointerdown', onPointerDown);
+          $svg.removeEventListener('pointermove', onPointerMove);
+          $svg.removeEventListener('pointerup', onPointerUp);
+          $svg.removeEventListener('pointercancel', onPointerUp);
+        };
+      },
+
+      tempo() {
+        const bpm = Math.floor(randRange(80, 141));
+        const intervalMs = 60000 / bpm;
+        $category.textContent = '🎵 テンポ（リズム）';
+        $title.innerHTML = `<span class="text-cyan-300">BPM ${bpm}</span> を刻み続けろ`;
+        $desc.textContent = '最初の3回のガイド音のあと、同じテンポで4回タップ！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-5">
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <div id="tempo-ring" class="hidden absolute inset-0 rounded-full border-4 border-cyan-400"></div>
+              <div id="tempo-lamp" class="w-24 h-24 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center text-3xl font-black text-slate-300 transition-colors">
+                準備
+              </div>
+            </div>
+            <div id="tempo-status" class="text-xs font-bold text-slate-400 h-4">ボタンを押すとガイド音が3回鳴ります</div>
+            <button id="tempo-btn"
+              class="w-56 py-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-lg shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              ガイド開始
+            </button>
+          </div>
+        `;
+
+        const $lamp = document.getElementById('tempo-lamp');
+        const $ring = document.getElementById('tempo-ring');
+        const $status = document.getElementById('tempo-status');
+        const $btn = document.getElementById('tempo-btn');
+
+        let phase = 'idle';
+        let taps = [];
+        let timers = [];
+        let disposed = false;
+
+        function schedule(fn, delay) {
+          const id = setTimeout(() => {
+            if (!disposed) fn();
+          }, delay);
+          timers.push(id);
+          return id;
+        }
+
+        function flashLamp(text, colorClass = 'bg-cyan-400 text-slate-950 border-cyan-200') {
+          $lamp.textContent = text;
+          $lamp.className = `w-24 h-24 rounded-full border-4 flex items-center justify-center text-3xl font-black transition-colors ${colorClass}`;
+          $ring.classList.remove('hidden', 'pulse-ring');
+          void $ring.offsetWidth;
+          $ring.classList.add('pulse-ring');
+          schedule(() => {
+            if (phase !== 'done') {
+              $lamp.className = 'w-24 h-24 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center text-3xl font-black text-slate-300 transition-colors';
+            }
+          }, 160);
+        }
+
+        $btn.addEventListener('click', () => {
+          if (phase === 'idle') {
+            phase = 'guide';
+            $btn.disabled = true;
+            $btn.classList.add('opacity-50');
+            $btn.textContent = '聴いてください…';
+            $status.textContent = 'ガイド音を3回記憶しよう';
+
+            for (let i = 0; i < 3; i++) {
+              schedule(() => {
+                Sound.beep();
+                flashLamp(String(i + 1));
+                if (i === 2) {
+                  schedule(() => {
+                    phase = 'tap';
+                    $btn.disabled = false;
+                    $btn.classList.remove('opacity-50');
+                    $btn.className = 'w-56 py-4 rounded-2xl bg-indigo-500 text-white font-black text-lg shadow-lg shadow-indigo-500/30 active:scale-95 transition';
+                    $btn.textContent = 'タップ！ (0/4)';
+                    $lamp.textContent = 'GO';
+                    $status.textContent = '同じテンポのまま4回タップ！';
+                  }, intervalMs * 0.4);
+                }
+              }, i * intervalMs);
+            }
+          } else if (phase === 'tap') {
+            Sound.click();
+            taps.push(performance.now());
+            flashLamp(`${taps.length}`, 'bg-indigo-500 text-white border-indigo-300');
+            $btn.textContent = `タップ！ (${taps.length}/4)`;
+
+            if (taps.length >= 4) {
+              phase = 'done';
+              $btn.disabled = true;
+              $btn.classList.add('opacity-40');
+              $status.textContent = '計測完了！';
+
+              let sumInt = 0;
+              for (let i = 1; i < taps.length; i++) {
+                sumInt += (taps[i] - taps[i - 1]);
+              }
+              const diffMs = (sumInt / 3) - intervalMs;
+              const score = Math.max(0, 1000 - Math.abs(diffMs) * (1000 / 150));
+              const sign = diffMs >= 0 ? '+' : '';
+              finishRound('tempo', 'テンポ', `${sign}${Math.round(diffMs)}ms`, score);
+            }
+          }
+        });
+
+        state.cleanup = () => {
+          disposed = true;
+          timers.forEach(clearTimeout);
+          timers = [];
+        };
+      },
+
+      area() {
+        const mult = Math.round(randRange(1.5, 3.5) * 10) / 10;
+        const baseR = 26;
+        const targetR = baseR * Math.sqrt(mult);
+
+        $category.textContent = '⭕ 面積・サイズ';
+        $title.innerHTML = `面積を基準の <span class="text-cyan-300">${mult.toFixed(1)} 倍</span> にしろ`;
+        $desc.textContent = '直径ではなく「面積」です！スライダーで調整して決定。';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-4">
+            <svg viewBox="0 0 320 170" class="w-full max-w-xs h-44 bg-slate-950 border-2 border-slate-700 rounded-2xl">
+              <circle cx="80" cy="85" r="${baseR}" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+              <text x="80" y="150" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">基準 (1.0倍)</text>
+              <circle id="area-user-circle" cx="220" cy="85" r="${baseR}" fill="rgba(34, 211, 238, 0.35)" stroke="#22d3ee" stroke-width="3" />
+              <circle id="area-target-circle" cx="220" cy="85" r="${targetR}" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4" class="hidden" />
+              <text id="area-user-label" x="220" y="150" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="bold">あなた (1.0倍)</text>
+            </svg>
+
+            <div class="w-full px-3">
+              <input id="area-slider" type="range" min="15" max="62" step="0.5" value="${baseR}" class="sense-slider" />
+            </div>
+
+            <button id="area-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              これで決定！
+            </button>
+          </div>
+        `;
+
+        const $userCircle = document.getElementById('area-user-circle');
+        const $targetCircle = document.getElementById('area-target-circle');
+        const $userLabel = document.getElementById('area-user-label');
+        const $slider = document.getElementById('area-slider');
+        const $btn = document.getElementById('area-btn');
+
+        $slider.addEventListener('input', () => {
+          const r = parseFloat($slider.value);
+          $userCircle.setAttribute('r', r);
+          const curMult = (r * r) / (baseR * baseR);
+          $userLabel.textContent = `あなた (${curMult.toFixed(1)}倍)`;
+        });
+
+        $btn.addEventListener('click', () => {
+          const r = parseFloat($slider.value);
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+          $targetCircle.classList.remove('hidden');
+
+          const actualMult = (r * r) / (baseR * baseR);
+          const diff = actualMult - mult;
+          $userLabel.textContent = `あなた ${actualMult.toFixed(1)}倍 / 正解 ${mult.toFixed(1)}倍`;
+
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 1.2));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('area', '面積サイズ', `${sign}${diff.toFixed(2)}倍`, score);
+        });
+      },
+
+      length() {
+        const targetRatio = Math.round(randRange(1.25, 2.6) * 100) / 100;
+        const baseLen = 78;
+        const targetLen = Math.min(235, Math.round(baseLen * targetRatio));
+
+        $category.textContent = '📏 長さ・距離';
+        $title.innerHTML = `下の棒を上の <span class="text-cyan-300">${targetRatio.toFixed(2)} 倍</span> にしろ`;
+        $desc.textContent = '目測で長さを揃えて決定！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-5 px-2">
+            <div class="w-full bg-slate-950 border-2 border-slate-700 rounded-2xl p-5 flex flex-col gap-4 relative">
+              <div>
+                <div class="text-[11px] font-bold text-slate-400 mb-1.5">基準 (1.00倍)</div>
+                <div class="h-4 rounded-full bg-slate-500" style="width: ${baseLen}px"></div>
+              </div>
+              <div class="relative">
+                <div class="text-[11px] font-bold text-cyan-300 mb-1.5">あなた</div>
+                <div id="len-user-bar" class="h-4 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400" style="width: ${baseLen}px"></div>
+                <div id="len-target-marker" class="hidden absolute top-6 h-5 border-r-2 border-dashed border-yellow-300" style="width: ${targetLen}px">
+                  <span class="absolute -top-5 right-0 text-[10px] font-black text-yellow-300">正解</span>
+                </div>
+              </div>
+            </div>
+
+            <input id="len-slider" type="range" min="36" max="245" step="1" value="${baseLen}" class="sense-slider" />
+
+            <button id="len-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              これで決定！
+            </button>
+          </div>
+        `;
+
+        const $bar = document.getElementById('len-user-bar');
+        const $marker = document.getElementById('len-target-marker');
+        const $slider = document.getElementById('len-slider');
+        const $btn = document.getElementById('len-btn');
+
+        $slider.addEventListener('input', () => {
+          $bar.style.width = `${$slider.value}px`;
+        });
+
+        $btn.addEventListener('click', () => {
+          const px = parseFloat($slider.value);
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+          $marker.classList.remove('hidden');
+
+          const actualRatio = px / baseLen;
+          const diff = actualRatio - targetRatio;
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 0.8));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('length', '長さ・距離', `${sign}${diff.toFixed(2)}倍`, score);
+        });
+      },
+
+      hue() {
+        const targetHue = Math.floor(randRange(15, 345));
+        const startHue = (targetHue + 120) % 360;
+        $category.textContent = '🎨 色相';
+        $title.textContent = '左の色に右の色を近づけろ';
+        $desc.textContent = 'スライダーで色相を合わせて決定！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-5 px-2">
+            <div class="grid grid-cols-2 gap-4 w-full max-w-xs">
+              <div class="flex flex-col items-center gap-2">
+                <div class="w-full h-24 rounded-2xl border-2 border-slate-600 shadow-lg" style="background: hsl(${targetHue}, 85%, 55%)"></div>
+                <span class="text-xs font-bold text-slate-300">お題</span>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div id="hue-preview" class="w-full h-24 rounded-2xl border-2 border-cyan-300 shadow-lg" style="background: hsl(${startHue}, 85%, 55%)"></div>
+                <span id="hue-label" class="text-xs font-bold text-cyan-300">あなた</span>
+              </div>
+            </div>
+
+            <input id="hue-slider" type="range" min="0" max="360" step="1" value="${startHue}" class="hue-slider" />
+
+            <button id="hue-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              これで決定！
+            </button>
+          </div>
+        `;
+
+        const $preview = document.getElementById('hue-preview');
+        const $label = document.getElementById('hue-label');
+        const $slider = document.getElementById('hue-slider');
+        const $btn = document.getElementById('hue-btn');
+
+        $slider.addEventListener('input', () => {
+          const h = parseFloat($slider.value);
+          $preview.style.background = `hsl(${h}, 85%, 55%)`;
+        });
+
+        $btn.addEventListener('click', () => {
+          const val = parseFloat($slider.value);
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+
+          let diff = val - targetHue;
+          if (diff > 180) diff -= 360;
+          if (diff < -180) diff += 360;
+          $label.textContent = `正解 ${targetHue}°`;
+
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 60));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('hue', '色相', `${sign}${Math.round(diff)}°`, score);
+        });
+      },
+
+      split() {
+        const parts = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+        const targetPct = 100 / parts;
+        $category.textContent = '✂️ 等分';
+        $title.innerHTML = `バーを <span class="text-cyan-300">${parts}等分</span> する位置で止めろ`;
+        $desc.textContent = `左端から 1/${parts} の位置にスライダーを合わせて決定！`;
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-6 px-2">
+            <div class="w-full h-12 bg-slate-950 border-2 border-slate-700 rounded-xl relative overflow-hidden">
+              <div id="split-marker" class="absolute top-0 bottom-0 w-1 bg-cyan-400 shadow-[0_0_10px_#22d3ee]" style="left: 50%"></div>
+              <div id="split-answer" class="hidden absolute top-0 bottom-0 w-1 bg-yellow-300 shadow-[0_0_10px_#fde047]" style="left: ${targetPct}%"></div>
+            </div>
+
+            <input id="split-slider" type="range" min="1" max="99" step="0.5" value="50" class="sense-slider" />
+
+            <button id="split-btn"
+              class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+              ここで切る！
+            </button>
+          </div>
+        `;
+
+        const $marker = document.getElementById('split-marker');
+        const $answer = document.getElementById('split-answer');
+        const $slider = document.getElementById('split-slider');
+        const $btn = document.getElementById('split-btn');
+
+        $slider.addEventListener('input', () => {
+          $marker.style.left = `${$slider.value}%`;
+        });
+
+        $btn.addEventListener('click', () => {
+          const val = parseFloat($slider.value);
+          $slider.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+          $answer.classList.remove('hidden');
+
+          const diff = val - targetPct;
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 22));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('split', '等分', `${sign}${diff.toFixed(1)}%`, score);
+        });
+      },
+
+      reflex() {
+        $category.textContent = '⚡ 反射ストップ';
+        $title.textContent = '長押しで構え、光ったら離せ！';
+        $desc.textContent = '押し続けている間にランダムで光ります。前の離しはお手付き！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-5">
+            <button id="reflex-pad" type="button"
+              class="w-56 h-36 rounded-3xl bg-slate-800 border-2 border-cyan-400/70 text-cyan-200 font-black text-lg shadow-xl transition touch-none">
+              長押しで構える
+            </button>
+            <div id="reflex-sub" class="text-xs font-bold text-slate-400">指を離さないように待機</div>
+          </div>
+        `;
+
+        const $pad = document.getElementById('reflex-pad');
+        const $sub = document.getElementById('reflex-sub');
+        let phase = 'idle';
+        let cueTime = 0;
+        let timerId = null;
+        let disposed = false;
+
+        const onPointerDown = (e) => {
+          if (phase !== 'idle' || disposed) return;
+          e.preventDefault();
+          try { $pad.setPointerCapture(e.pointerId); } catch (_) {}
+          Sound.click();
+          phase = 'holding';
+          $pad.className = 'w-56 h-36 rounded-3xl bg-rose-950/90 border-2 border-rose-400 text-rose-100 font-black text-lg shadow-xl transition touch-none scale-[0.98]';
+          $pad.textContent = '構え中…離すな！';
+          $sub.textContent = '合図を待っています…';
+
+          timerId = setTimeout(() => {
+            if (disposed || phase !== 'holding') return;
+            phase = 'go';
+            cueTime = performance.now();
+            Sound.beep();
+            $pad.className = 'w-56 h-36 rounded-3xl bg-cyan-400 border-2 border-white text-slate-950 font-black text-2xl shadow-[0_0_30px_rgba(34,211,238,0.75)] transition touch-none';
+            $pad.textContent = '今だ！離せ！';
+            $sub.textContent = '指を離して抜刀！';
+          }, randRange(1200, 3200));
+        };
+
+        const onPointerRelease = () => {
+          if (disposed) return;
+          if (phase === 'holding') {
+            phase = 'done';
+            clearTimeout(timerId);
+            $pad.disabled = true;
+            $pad.className = 'w-56 h-36 rounded-3xl bg-rose-950 border-2 border-rose-500 text-rose-200 font-black text-lg';
+            $pad.textContent = 'お手付き！';
+            $sub.textContent = '光る前に離しました';
+            finishRound('reflex', '反射ストップ', 'お手付き', 0);
+          } else if (phase === 'go') {
+            phase = 'done';
+            const ms = performance.now() - cueTime;
+            $pad.disabled = true;
+            $pad.className = 'w-56 h-36 rounded-3xl bg-slate-800 border-2 border-yellow-300 text-yellow-300 font-black text-2xl';
+            $pad.textContent = `${Math.round(ms)} ms`;
+            $sub.textContent = '計測完了';
+            const score = Math.max(0, 1000 - Math.max(0, ms - 160) * 2.2);
+            finishRound('reflex', '反射ストップ', `${Math.round(ms)}ms`, score);
+          }
+        };
+
+        $pad.addEventListener('pointerdown', onPointerDown);
+        $pad.addEventListener('pointerup', onPointerRelease);
+        $pad.addEventListener('pointercancel', onPointerRelease);
+        $pad.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        state.cleanup = () => {
+          disposed = true;
+          clearTimeout(timerId);
+          $pad.removeEventListener('pointerdown', onPointerDown);
+          $pad.removeEventListener('pointerup', onPointerRelease);
+          $pad.removeEventListener('pointercancel', onPointerRelease);
+        };
+      },
+
+      /* ⑩ 個数（30〜60個・2秒表示で消去） */
+      dots() {
+        const targetCount = Math.floor(randRange(30, 61));
+        const showMs = 2000;
+        $category.textContent = '🔵 個数（感覚）';
+        $title.textContent = '消えたドットは「何個」あった？';
+        $desc.textContent = '2秒間表示されます。数えずにパッと見た印象で答えてください！';
+
+        $stage.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-4 px-1">
+            <div id="dots-board" class="relative w-full h-44 rounded-2xl bg-slate-950 border-2 border-slate-700 overflow-hidden transition-opacity duration-300">
+              <div id="dots-vanished" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                <span class="text-xs font-bold tracking-widest text-cyan-300 mb-1">VANISHED</span>
+                <span class="text-sm font-black text-slate-200">感覚で何個あったか選ぼう</span>
+              </div>
+              <div id="dots-reveal" class="hidden absolute inset-0 bg-slate-950/80 flex items-center justify-center text-yellow-300 font-black text-lg"></div>
+            </div>
+
+            <div id="dots-controls" class="w-full flex flex-col items-center gap-3 opacity-40 pointer-events-none transition-opacity">
+              <div class="flex items-center justify-center gap-3">
+                <button id="dots-minus" type="button" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 font-black text-lg active:scale-95">-</button>
+                <div class="text-2xl font-black text-cyan-300 tabular-nums w-24 text-center">
+                  <span id="dots-guess-num">45</span> <span class="text-xs text-slate-400">個</span>
+                </div>
+                <button id="dots-plus" type="button" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 font-black text-lg active:scale-95">+</button>
+              </div>
+              <input id="dots-slider" type="range" min="10" max="80" step="1" value="45" class="sense-slider" />
+              <button id="dots-btn" type="button"
+                class="w-48 py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-cyan-400/25 active:scale-95 transition">
+                これで決定！
+              </button>
+            </div>
+          </div>
+        `;
+
+        const $board = document.getElementById('dots-board');
+        const $vanished = document.getElementById('dots-vanished');
+        const $reveal = document.getElementById('dots-reveal');
+        const $controls = document.getElementById('dots-controls');
+        const $guessNum = document.getElementById('dots-guess-num');
+        const $slider = document.getElementById('dots-slider');
+        const $minus = document.getElementById('dots-minus');
+        const $plus = document.getElementById('dots-plus');
+        const $btn = document.getElementById('dots-btn');
+
+        const placed = [];
+        const dotNodes = [];
+        const colors = ['#22d3ee', '#38bdf8', '#818cf8', '#facc15', '#34d399'];
+
+        for (let i = 0; i < targetCount; i++) {
+          let x = 14;
+          let y = 14;
+          for (let attempt = 0; attempt < 28; attempt++) {
+            const cx = randRange(6, 94);
+            const cy = randRange(10, 90);
+            const tooClose = placed.some((p) => Math.hypot(p.x - cx, p.y - cy) < 5.4);
+            x = cx;
+            y = cy;
+            if (!tooClose) break;
+          }
+          placed.push({ x, y });
+          const dot = document.createElement('span');
+          dot.className = 'absolute rounded-full -translate-x-1/2 -translate-y-1/2 shadow-[0_0_8px_rgba(34,211,238,0.45)]';
+          dot.style.left = `${x}%`;
+          dot.style.top = `${y}%`;
+          dot.style.width = '9px';
+          dot.style.height = '9px';
+          dot.style.background = colors[i % colors.length];
+          $board.appendChild(dot);
+          dotNodes.push(dot);
+        }
+
+        let disposed = false;
+        let answered = false;
+
+        const hideTimer = setTimeout(() => {
+          if (disposed || answered) return;
+          dotNodes.forEach((n) => n.remove());
+          $vanished.classList.remove('hidden');
+          $controls.classList.remove('opacity-40', 'pointer-events-none');
+        }, showMs);
+
+        const syncGuess = (val) => {
+          const clamped = Math.max(10, Math.min(80, Math.round(val)));
+          $slider.value = String(clamped);
+          $guessNum.textContent = String(clamped);
+        };
+
+        $slider.addEventListener('input', () => syncGuess(parseFloat($slider.value)));
+        $minus.addEventListener('click', () => { Sound.click(); syncGuess(parseFloat($slider.value) - 1); });
+        $plus.addEventListener('click', () => { Sound.click(); syncGuess(parseFloat($slider.value) + 1); });
+
+        $btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const guess = parseInt($slider.value, 10);
+          $slider.disabled = true;
+          $minus.disabled = true;
+          $plus.disabled = true;
+          $btn.disabled = true;
+          $btn.classList.add('opacity-40');
+
+          const diff = guess - targetCount;
+          $reveal.textContent = `正解 ${targetCount}個 / あなた ${guess}個`;
+          $reveal.classList.remove('hidden');
+
+          const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 22));
+          const sign = diff >= 0 ? '+' : '';
+          finishRound('dots', '個数（感覚）', `${sign}${diff}個`, score);
+        });
+
+        state.cleanup = () => {
+          disposed = true;
+          clearTimeout(hideTimer);
+        };
+      }
+    };
+
+    if ($nameInput) {
+      $nameInput.value = Ranking.getSavedName();
+    }
+    Ranking.fetchBoard();
+  </script>
+</body>
+</html>
