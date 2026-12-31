@@ -243,10 +243,12 @@
         <div id="start-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
       </div>
 
-      <!-- 忍者AdMAX枠（タイトル画面のみ・遅延ロード） -->
-      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[56px] flex items-center justify-center text-[11px] tracking-wider">
+      <!-- 忍者AdMAX枠（タイトル画面） -->
+      <!-- admax -->
+      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
         AD LOADING...
       </div>
+      <!-- admax -->
     </section>
 
     <!-- ========== プレイ画面（広告なし） ========== -->
@@ -291,7 +293,7 @@
       </div>
     </section>
 
-    <!-- ========== リザルト画面（広告なし） ========== -->
+    <!-- ========== リザルト画面 ========== -->
     <section id="screen-result" class="hidden animate-pop bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 mb-5 bg-slate-950/60 border border-slate-800 rounded-2xl p-4">
         <div class="text-center sm:text-left">
@@ -347,6 +349,13 @@
           タイトルに戻る
         </button>
       </div>
+
+      <!-- 忍者AdMAX枠（リザルト画面） -->
+      <!-- admax -->
+      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
+        AD LOADING...
+      </div>
+      <!-- admax -->
     </section>
 
   </main>
@@ -355,14 +364,25 @@
     const ONLINE_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGy1MsNCUGqmreWg6QeKxW8amvMpjAtfR_rQApDe5_z5rq0ajgIR1Q3S1RG_2TiAzMzQ/exec';
     const LOCAL_RANKING_KEY = 'sense_master_ranking_v1';
     const PLAYER_NAME_KEY = 'sense_master_player_name_v1';
-    const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3';
+    const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/eccaa6a13b52215e61961dc45e339248';
 
-    let admaxMounted = false;
+    let activeAdSlotId = null;
 
-    function loadAdmaxTitleSlot() {
-      const box = document.getElementById('ad-start');
-      if (!box || admaxMounted) return;
-      admaxMounted = true;
+    function loadAdmaxSlot(slotId) {
+      const box = document.getElementById(slotId);
+      if (!box) return;
+
+      if (activeAdSlotId && activeAdSlotId !== slotId) {
+        const prev = document.getElementById(activeAdSlotId);
+        if (prev) {
+          prev.classList.add('ad-box');
+          prev.textContent = 'AD LOADING...';
+        }
+      }
+      activeAdSlotId = slotId;
+
+      const existing = document.querySelector('script[data-admax-loader="1"]');
+      if (existing) existing.remove();
 
       box.classList.remove('ad-box');
       box.innerHTML = '';
@@ -374,7 +394,6 @@
       script.onerror = () => {
         box.classList.add('ad-box');
         box.textContent = 'AD UNAVAILABLE';
-        admaxMounted = false;
       };
       box.appendChild(script);
     }
@@ -740,7 +759,7 @@
       $result.classList.add('hidden');
       $start.classList.remove('hidden');
       Ranking.fetchBoard();
-      loadAdmaxTitleSlot();
+      loadAdmaxSlot('ad-start');
     });
 
     $btnSubmitScore.addEventListener('click', async () => {
@@ -847,6 +866,7 @@
       $btnSubmitScore.classList.remove('opacity-50');
       $btnSubmitScore.textContent = '登録';
       Ranking.fetchBoard();
+      loadAdmaxSlot('ad-result');
     }
 
     const games = {
@@ -1075,7 +1095,7 @@
         const intervalMs = 60000 / bpm;
         $category.textContent = '🎵 テンポ（リズム）';
         $title.innerHTML = `<span class="text-cyan-300">BPM ${bpm}</span> を刻み続けろ`;
-        $desc.textContent = '最初の3回のガイド音のあと、同じテンポで4回タップ！';
+        $desc.textContent = '最初の4回のガイド音のあと、同じテンポで4回タップ！';
 
         $stage.innerHTML = `
           <div class="w-full flex flex-col items-center gap-5">
@@ -1085,7 +1105,7 @@
                 準備
               </div>
             </div>
-            <div id="tempo-status" class="text-xs font-bold text-slate-400 h-4">ボタンを押すとガイド音が3回鳴ります</div>
+            <div id="tempo-status" class="text-xs font-bold text-slate-400 h-4">ボタンを押すとガイド音が4回鳴ります</div>
             <button id="tempo-btn"
               class="w-56 py-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-lg shadow-lg shadow-cyan-400/25 active:scale-95 transition">
               ガイド開始
@@ -1130,13 +1150,13 @@
             $btn.disabled = true;
             $btn.classList.add('opacity-50');
             $btn.textContent = '聴いてください…';
-            $status.textContent = 'ガイド音を3回記憶しよう';
+            $status.textContent = 'ガイド音を4回記憶しよう';
 
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < 4; i++) {
               schedule(() => {
                 Sound.beep();
                 flashLamp(String(i + 1));
-                if (i === 2) {
+                if (i === 3) {
                   schedule(() => {
                     phase = 'tap';
                     $btn.disabled = false;
@@ -1478,7 +1498,6 @@
         };
       },
 
-      /* ⑩ 個数（30〜60個・2秒表示で消去） */
       dots() {
         const targetCount = Math.floor(randRange(30, 61));
         const showMs = 2000;
@@ -1600,7 +1619,7 @@
       $nameInput.value = Ranking.getSavedName();
     }
     Ranking.fetchBoard();
-    loadAdmaxTitleSlot();
+    loadAdmaxSlot('ad-start');
   </script>
 </body>
 </html>
