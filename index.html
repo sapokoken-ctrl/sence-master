@@ -243,13 +243,13 @@
         <div id="start-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
       </div>
 
-      <!-- 忍者AdMAX枠（スタート画面のみ・遅延ロード） -->
+      <!-- 忍者AdMAX枠（タイトル画面のみ・遅延ロード） -->
       <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[56px] flex items-center justify-center text-[11px] tracking-wider">
         AD LOADING...
       </div>
     </section>
 
-    <!-- ========== プレイ画面（広告は一切非表示） ========== -->
+    <!-- ========== プレイ画面（広告なし） ========== -->
     <section id="screen-play" class="hidden flex-col gap-4">
       <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
         <div class="flex items-center gap-2">
@@ -291,7 +291,7 @@
       </div>
     </section>
 
-    <!-- ========== リザルト画面 ========== -->
+    <!-- ========== リザルト画面（広告なし） ========== -->
     <section id="screen-result" class="hidden animate-pop bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 mb-5 bg-slate-950/60 border border-slate-800 rounded-2xl p-4">
         <div class="text-center sm:text-left">
@@ -347,11 +347,6 @@
           タイトルに戻る
         </button>
       </div>
-
-      <!-- 忍者AdMAX枠（リザルト画面のみ・遅延ロード） -->
-      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[64px] flex items-center justify-center text-[11px] tracking-wider">
-        AD LOADING...
-      </div>
     </section>
 
   </main>
@@ -362,24 +357,12 @@
     const PLAYER_NAME_KEY = 'sense_master_player_name_v1';
     const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3';
 
-    const mountedAdSlots = new Set();
-    let admaxScriptLoading = false;
+    let admaxMounted = false;
 
-    function loadAdmaxForSlot(slotId) {
-      const box = document.getElementById(slotId);
-      if (!box || mountedAdSlots.has(slotId)) return;
-      mountedAdSlots.add(slotId);
-
-      // 忍者AdMAXは同一ページ内で1スクリプト前提のため、非表示枠を空にしてから現在画面へ差し込む
-      const otherId = slotId === 'ad-start' ? 'ad-result' : 'ad-start';
-      const otherBox = document.getElementById(otherId);
-      if (otherBox) {
-        otherBox.innerHTML = '';
-        mountedAdSlots.delete(otherId);
-      }
-
-      const existing = document.querySelector('script[data-admax-loader="1"]');
-      if (existing) existing.remove();
+    function loadAdmaxTitleSlot() {
+      const box = document.getElementById('ad-start');
+      if (!box || admaxMounted) return;
+      admaxMounted = true;
 
       box.classList.remove('ad-box');
       box.innerHTML = '';
@@ -391,16 +374,9 @@
       script.onerror = () => {
         box.classList.add('ad-box');
         box.textContent = 'AD UNAVAILABLE';
-        admaxScriptLoading = false;
+        admaxMounted = false;
       };
-      script.onload = () => {
-        admaxScriptLoading = false;
-      };
-
-      if (!admaxScriptLoading) {
-        admaxScriptLoading = true;
-        box.appendChild(script);
-      }
+      box.appendChild(script);
     }
 
     const Ranking = (() => {
@@ -764,7 +740,7 @@
       $result.classList.add('hidden');
       $start.classList.remove('hidden');
       Ranking.fetchBoard();
-      loadAdmaxForSlot('ad-start');
+      loadAdmaxTitleSlot();
     });
 
     $btnSubmitScore.addEventListener('click', async () => {
@@ -871,7 +847,6 @@
       $btnSubmitScore.classList.remove('opacity-50');
       $btnSubmitScore.textContent = '登録';
       Ranking.fetchBoard();
-      loadAdmaxForSlot('ad-result');
     }
 
     const games = {
@@ -1221,7 +1196,7 @@
               <text x="80" y="150" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">基準 (1.0倍)</text>
               <circle id="area-user-circle" cx="220" cy="85" r="${baseR}" fill="rgba(34, 211, 238, 0.35)" stroke="#22d3ee" stroke-width="3" />
               <circle id="area-target-circle" cx="220" cy="85" r="${targetR}" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4" class="hidden" />
-              <text id="area-user-label" x="220" y="150" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="bold">あなた (1.0倍)</text>
+              <text id="area-user-label" x="220" y="150" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="bold" class="hidden"></text>
             </svg>
 
             <div class="w-full px-3">
@@ -1244,8 +1219,6 @@
         $slider.addEventListener('input', () => {
           const r = parseFloat($slider.value);
           $userCircle.setAttribute('r', r);
-          const curMult = (r * r) / (baseR * baseR);
-          $userLabel.textContent = `あなた (${curMult.toFixed(1)}倍)`;
         });
 
         $btn.addEventListener('click', () => {
@@ -1258,6 +1231,7 @@
           const actualMult = (r * r) / (baseR * baseR);
           const diff = actualMult - mult;
           $userLabel.textContent = `あなた ${actualMult.toFixed(1)}倍 / 正解 ${mult.toFixed(1)}倍`;
+          $userLabel.classList.remove('hidden');
 
           const score = Math.max(0, 1000 - Math.abs(diff) * (1000 / 1.2));
           const sign = diff >= 0 ? '+' : '';
@@ -1626,7 +1600,7 @@
       $nameInput.value = Ranking.getSavedName();
     }
     Ranking.fetchBoard();
-    loadAdmaxForSlot('ad-start');
+    loadAdmaxTitleSlot();
   </script>
 </body>
 </html>
