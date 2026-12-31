@@ -243,11 +243,9 @@
         <div id="start-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
       </div>
 
-      <!-- 忍者AdMAX枠（スタート画面のみ） -->
-      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[56px] flex items-center justify-center">
-        <!-- admax -->
-        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
-        <!-- admax -->
+      <!-- 忍者AdMAX枠（スタート画面のみ・遅延ロード） -->
+      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[56px] flex items-center justify-center text-[11px] tracking-wider">
+        AD LOADING...
       </div>
     </section>
 
@@ -350,11 +348,9 @@
         </button>
       </div>
 
-      <!-- 忍者AdMAX枠（リザルト画面のみ） -->
-      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[64px] flex items-center justify-center">
-        <!-- admax -->
-        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
-        <!-- admax -->
+      <!-- 忍者AdMAX枠（リザルト画面のみ・遅延ロード） -->
+      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[64px] flex items-center justify-center text-[11px] tracking-wider">
+        AD LOADING...
       </div>
     </section>
 
@@ -364,6 +360,48 @@
     const ONLINE_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGy1MsNCUGqmreWg6QeKxW8amvMpjAtfR_rQApDe5_z5rq0ajgIR1Q3S1RG_2TiAzMzQ/exec';
     const LOCAL_RANKING_KEY = 'sense_master_ranking_v1';
     const PLAYER_NAME_KEY = 'sense_master_player_name_v1';
+    const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3';
+
+    const mountedAdSlots = new Set();
+    let admaxScriptLoading = false;
+
+    function loadAdmaxForSlot(slotId) {
+      const box = document.getElementById(slotId);
+      if (!box || mountedAdSlots.has(slotId)) return;
+      mountedAdSlots.add(slotId);
+
+      // 忍者AdMAXは同一ページ内で1スクリプト前提のため、非表示枠を空にしてから現在画面へ差し込む
+      const otherId = slotId === 'ad-start' ? 'ad-result' : 'ad-start';
+      const otherBox = document.getElementById(otherId);
+      if (otherBox) {
+        otherBox.innerHTML = '';
+        mountedAdSlots.delete(otherId);
+      }
+
+      const existing = document.querySelector('script[data-admax-loader="1"]');
+      if (existing) existing.remove();
+
+      box.classList.remove('ad-box');
+      box.innerHTML = '';
+
+      const script = document.createElement('script');
+      script.src = ADMAX_SCRIPT_SRC;
+      script.async = true;
+      script.setAttribute('data-admax-loader', '1');
+      script.onerror = () => {
+        box.classList.add('ad-box');
+        box.textContent = 'AD UNAVAILABLE';
+        admaxScriptLoading = false;
+      };
+      script.onload = () => {
+        admaxScriptLoading = false;
+      };
+
+      if (!admaxScriptLoading) {
+        admaxScriptLoading = true;
+        box.appendChild(script);
+      }
+    }
 
     const Ranking = (() => {
       let records = [];
@@ -726,6 +764,7 @@
       $result.classList.add('hidden');
       $start.classList.remove('hidden');
       Ranking.fetchBoard();
+      loadAdmaxForSlot('ad-start');
     });
 
     $btnSubmitScore.addEventListener('click', async () => {
@@ -832,6 +871,7 @@
       $btnSubmitScore.classList.remove('opacity-50');
       $btnSubmitScore.textContent = '登録';
       Ranking.fetchBoard();
+      loadAdmaxForSlot('ad-result');
     }
 
     const games = {
@@ -1586,6 +1626,7 @@
       $nameInput.value = Ranking.getSavedName();
     }
     Ranking.fetchBoard();
+    loadAdmaxForSlot('ad-start');
   </script>
 </body>
 </html>
