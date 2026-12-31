@@ -244,11 +244,9 @@
       </div>
 
       <!-- 忍者AdMAX枠（タイトル画面） -->
-      <!-- admax -->
       <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
         AD LOADING...
       </div>
-      <!-- admax -->
     </section>
 
     <!-- ========== プレイ画面（広告なし） ========== -->
@@ -351,11 +349,9 @@
       </div>
 
       <!-- 忍者AdMAX枠（リザルト画面） -->
-      <!-- admax -->
       <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
         AD LOADING...
       </div>
-      <!-- admax -->
     </section>
 
   </main>
@@ -376,7 +372,7 @@
         const prev = document.getElementById(activeAdSlotId);
         if (prev) {
           prev.classList.add('ad-box');
-          prev.textContent = 'AD LOADING...';
+          prev.innerHTML = 'AD LOADING...';
         }
       }
       activeAdSlotId = slotId;
@@ -387,15 +383,40 @@
       box.classList.remove('ad-box');
       box.innerHTML = '';
 
+      const origWrite = document.write.bind(document);
+      const origWriteln = document.writeln.bind(document);
+      let buffer = '';
+      let flushed = false;
+
+      const flush = () => {
+        if (flushed) return;
+        flushed = true;
+        document.write = origWrite;
+        document.writeln = origWriteln;
+        if (buffer) {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = buffer;
+          box.appendChild(wrap);
+          buffer = '';
+        }
+      };
+
+      document.write = (html) => { buffer += String(html); };
+      document.writeln = (html) => { buffer += String(html) + '\n'; };
+
       const script = document.createElement('script');
       script.src = ADMAX_SCRIPT_SRC;
-      script.async = true;
+      script.async = false;
       script.setAttribute('data-admax-loader', '1');
+      script.onload = () => setTimeout(flush, 50);
       script.onerror = () => {
+        flush();
         box.classList.add('ad-box');
         box.textContent = 'AD UNAVAILABLE';
       };
+
       box.appendChild(script);
+      setTimeout(flush, 800);
     }
 
     const Ranking = (() => {
