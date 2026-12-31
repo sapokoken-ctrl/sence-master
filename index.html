@@ -148,10 +148,17 @@
       animation: pulseRing 0.45s ease-out forwards;
     }
 
-    .ad-box {
-      background: rgba(15, 23, 42, 0.65);
+    .ad-slot {
+      width: 100%;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.75);
       border: 1px dashed #334155;
+      border-radius: 14px;
       color: #64748b;
+      font-size: 11px;
       overflow: hidden;
     }
   </style>
@@ -243,10 +250,11 @@
         <div id="start-ranking-list" class="flex flex-col gap-1.5 text-xs text-slate-300"></div>
       </div>
 
-      <!-- 忍者AdMAX枠（タイトル画面） -->
-      <div id="ad-start" class="ad-box mt-5 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
-        AD LOADING...
+      <!-- admax -->
+      <div id="ad-start" class="ad-slot mt-5" data-ad-zone="title">
+        <script src="https://adm.shinobi.jp/s/eccaa6a13b52215e61961dc45e339248"></script>
       </div>
+      <!-- admax -->
     </section>
 
     <!-- ========== プレイ画面（広告なし） ========== -->
@@ -348,10 +356,11 @@
         </button>
       </div>
 
-      <!-- 忍者AdMAX枠（リザルト画面） -->
-      <div id="ad-result" class="ad-box mt-6 rounded-xl min-h-[60px] flex items-center justify-center text-[11px] tracking-wider">
-        AD LOADING...
+      <!-- admax -->
+      <div id="ad-result" class="ad-slot mt-6" data-ad-zone="result">
+        <script src="https://adm.shinobi.jp/s/eccaa6a13b52215e61961dc45e339248"></script>
       </div>
+      <!-- admax -->
     </section>
 
   </main>
@@ -360,64 +369,6 @@
     const ONLINE_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGy1MsNCUGqmreWg6QeKxW8amvMpjAtfR_rQApDe5_z5rq0ajgIR1Q3S1RG_2TiAzMzQ/exec';
     const LOCAL_RANKING_KEY = 'sense_master_ranking_v1';
     const PLAYER_NAME_KEY = 'sense_master_player_name_v1';
-    const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/eccaa6a13b52215e61961dc45e339248';
-
-    let activeAdSlotId = null;
-
-    function loadAdmaxSlot(slotId) {
-      const box = document.getElementById(slotId);
-      if (!box) return;
-
-      if (activeAdSlotId && activeAdSlotId !== slotId) {
-        const prev = document.getElementById(activeAdSlotId);
-        if (prev) {
-          prev.classList.add('ad-box');
-          prev.innerHTML = 'AD LOADING...';
-        }
-      }
-      activeAdSlotId = slotId;
-
-      const existing = document.querySelector('script[data-admax-loader="1"]');
-      if (existing) existing.remove();
-
-      box.classList.remove('ad-box');
-      box.innerHTML = '';
-
-      const origWrite = document.write.bind(document);
-      const origWriteln = document.writeln.bind(document);
-      let buffer = '';
-      let flushed = false;
-
-      const flush = () => {
-        if (flushed) return;
-        flushed = true;
-        document.write = origWrite;
-        document.writeln = origWriteln;
-        if (buffer) {
-          const wrap = document.createElement('div');
-          wrap.innerHTML = buffer;
-          box.appendChild(wrap);
-          buffer = '';
-        }
-      };
-
-      document.write = (html) => { buffer += String(html); };
-      document.writeln = (html) => { buffer += String(html) + '\n'; };
-
-      const script = document.createElement('script');
-      script.src = ADMAX_SCRIPT_SRC;
-      script.async = false;
-      script.setAttribute('data-admax-loader', '1');
-      script.onload = () => setTimeout(flush, 50);
-      script.onerror = () => {
-        flush();
-        box.classList.add('ad-box');
-        box.textContent = 'AD UNAVAILABLE';
-      };
-
-      box.appendChild(script);
-      setTimeout(flush, 800);
-    }
 
     const Ranking = (() => {
       let records = [];
@@ -780,7 +731,6 @@
       $result.classList.add('hidden');
       $start.classList.remove('hidden');
       Ranking.fetchBoard();
-      loadAdmaxSlot('ad-start');
     });
 
     $btnSubmitScore.addEventListener('click', async () => {
@@ -887,7 +837,6 @@
       $btnSubmitScore.classList.remove('opacity-50');
       $btnSubmitScore.textContent = '登録';
       Ranking.fetchBoard();
-      loadAdmaxSlot('ad-result');
     }
 
     const games = {
@@ -1640,7 +1589,6 @@
       $nameInput.value = Ranking.getSavedName();
     }
     Ranking.fetchBoard();
-    loadAdmaxSlot('ad-start');
   </script>
 </body>
 </html>
